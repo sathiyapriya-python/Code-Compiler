@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codo Style Compiler</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #1e1e2f;
+      color: #fff;
+    }
+
+    .header {
+      background: #111;
+      color: #ffa500;
+      padding: 12px 20px;
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 50px);
+    }
+
+    .editor-section, .output-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs {
+      display: flex;
+      background: #222;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      background: #222;
+      color: #fff;
+    }
+
+    .tab.active {
+      border-bottom: 3px solid #ffa500;
+      background: #333;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background: #1e1e2f;
+      color: #fff;
+      border: none;
+      outline: none;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 14px;
+      resize: none;
+    }
+
+    iframe {
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: #111;
+    }
+
+    .btn {
+      background: #ffa500;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #111;
+      border-radius: 4px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .editor-section, .output-section {
+        height: 50%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">     
+    ⚡ VTS Code Compiler
+    <a href="index.html" class="btn btn-custom" style="text-decoration: none;">Go Back</a>
+    
+  </div>
+
+  <div class="container">
+    <!-- Editor Section -->
+    <div class="editor-section">
+      <div class="tabs">
+        <div class="tab active" onclick="openTab('html')">index.html</div>
+        <div class="tab" onclick="openTab('css')">style.css</div>
+        <div class="tab" onclick="openTab('js')">script.js</div>
+      </div>
+
+      <textarea id="html" class="code active">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello World</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 class="title">Hello World!</h1>
+  <p id="currentTime"></p>
+  <script src="script.js"></script>
+</body>
+</html>
+</textarea>
+
+      <textarea id="css" class="code" style="display:none;">
+body {
+  text-align: center;
+  background: #f4f4f4;
+  font-family: Arial, sans-serif;
+}
+.title {
+  color: #ff6600;
+}
+      </textarea>
+
+      <textarea id="js" class="code" style="display:none;">
+document.getElementById("currentTime").innerText =
+  "Current Time: " + new Date().toLocaleTimeString();
+      </textarea>
+
+      <div class="btns">
+        <button class="btn" onclick="runCode()">▶ Run</button>
+        <button class="btn" onclick="downloadProject()">⬇ Download</button>
+      </div>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">      
+      <iframe id="output">        
+      </iframe>
+    </div>
+  </div>
+
+  <script>
+    function openTab(tab) {
+      document.querySelectorAll('.code').forEach(el => el.style.display = "none");
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove("active"));
+      document.getElementById(tab).style.display = "block";
+      document.querySelector(`.tab[onclick="openTab('${tab}')"]`).classList.add("active");
+    }
+
+    function runCode() {
+      const html = document.getElementById("html").value;
+      const css = "<style>" + document.getElementById("css").value + "</style>";
+      const js = "<script>" + document.getElementById("js").value + "<\/script>";
+      const output = document.getElementById("output");
+      output.srcdoc = html + css + js;
+    }
+
+    function downloadProject() {
+      const html = document.getElementById("html").value;
+      const css = document.getElementById("css").value;
+      const js = document.getElementById("js").value;
+
+      const zipContent = {
+        "index.html": html,
+        "style.css": css,
+        "script.js": js
+      };
+
+      let zip = new JSZip();
+      for (const filename in zipContent) {
+        zip.file(filename, zipContent[filename]);
+      }
+
+      zip.generateAsync({type:"blob"}).then(function(content) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(content);
+        a.download = "HTMLcode.zip";
+        a.click();
+      });
+    }
+  </script>
+
+  <!-- JSZip Library for Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</body>
+</html>
